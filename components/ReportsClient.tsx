@@ -86,8 +86,9 @@ export default function ReportsClient({
 
   return (
     <div>
-      <div className="page-header">
+      <div className="page-header reveal">
         <div>
+          <span className="eyebrow-pill">Audit &amp; Telemetry</span>
           <h1 className="page-title">Reports &amp; Audit Ledger</h1>
           <p className="page-subtitle">
             Live procurement spend summaries, immutable stock movement logs, and supplier performance metrics.
@@ -96,7 +97,7 @@ export default function ReportsClient({
         <PrintButton label="Print Report" />
       </div>
 
-      <div className="tab-strip no-print">
+      <div className="tab-strip no-print reveal stagger-1">
         <button
           type="button"
           onClick={() => setTab('procurement')}
@@ -122,14 +123,15 @@ export default function ReportsClient({
 
       {tab === 'procurement' && (
         <div className="flex flex-col gap-5">
-          <div className="card no-print">
-            <div className="card-body filter-bar">
+          <div className="bezel-card no-print reveal stagger-1">
+            <div className="bezel-core card-body filter-bar">
               <div className="form-group" style={{ minWidth: 165 }}>
                 <label className="form-label" htmlFor="rep-from">
                   From Date
                 </label>
                 <input
                   id="rep-from"
+                  name="dateFrom"
                   type="date"
                   className="form-input"
                   value={dateFrom}
@@ -142,6 +144,7 @@ export default function ReportsClient({
                 </label>
                 <input
                   id="rep-to"
+                  name="dateTo"
                   type="date"
                   className="form-input"
                   value={dateTo}
@@ -154,6 +157,7 @@ export default function ReportsClient({
                 </label>
                 <select
                   id="rep-status"
+                  name="statusFilter"
                   className="form-select"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
@@ -181,65 +185,144 @@ export default function ReportsClient({
             </div>
           </div>
 
-          <div className="kpi-grid">
-            <div className="kpi-card">
-              <div className="kpi-label">Filtered POs</div>
-              <div className="kpi-value">{filteredOrders.length}</div>
+          <div className="kpi-grid reveal stagger-2">
+            <div className="bezel-card">
+              <div className="bezel-core kpi-card">
+                <div className="kpi-label">Filtered POs</div>
+                <div className="kpi-value">{filteredOrders.length}</div>
+              </div>
             </div>
-            <div className="kpi-card">
-              <div className="kpi-label">Filtered Total Value</div>
-              <div className="kpi-value">{formatPHP(filteredOrderSpend)}</div>
+            <div className="bezel-card">
+              <div className="bezel-core kpi-card">
+                <div className="kpi-label">Filtered Total Value</div>
+                <div className="kpi-value">{formatPHP(filteredOrderSpend)}</div>
+              </div>
             </div>
-            <div className="kpi-card">
-              <div className="kpi-label">Received Spend (Filtered)</div>
-              <div className="kpi-value">{formatPHP(filteredReceivedSpend)}</div>
+            <div className="bezel-card">
+              <div className="bezel-core kpi-card">
+                <div className="kpi-label">Received Spend (Filtered)</div>
+                <div className="kpi-value">{formatPHP(filteredReceivedSpend)}</div>
+              </div>
             </div>
           </div>
 
-          <div className="card">
+          <div className="bezel-card reveal stagger-3">
+            <div className="bezel-core">
+              <div className="card-header">
+                <h2 className="card-title">Procurement Summary</h2>
+              </div>
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>PO Number</th>
+                      <th>Supplier</th>
+                      <th>Status</th>
+                      <th>Created Date</th>
+                      <th>Expected ETA</th>
+                      <th>Received Date</th>
+                      <th className="text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredOrders.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="text-center py-8" style={{ color: 'var(--text-muted)' }}>
+                          No purchase orders in selected range.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredOrders.map((o) => (
+                        <tr key={o.po_id}>
+                          <td>
+                            <Link
+                              href={`/admin/purchase-orders/${o.po_id}`}
+                              className="mono font-semibold no-underline"
+                              style={{ color: 'var(--accent-brand)' }}
+                            >
+                              {o.po_number}
+                            </Link>
+                          </td>
+                          <td>{o.supplier_name}</td>
+                          <td>
+                            <span className={getPoStatusClass(o.status)}>{o.status}</span>
+                          </td>
+                          <td>{formatDate(o.created_at)}</td>
+                          <td>{formatDate(o.expected_delivery_date)}</td>
+                          <td>{formatDate(o.received_date)}</td>
+                          <td className="text-right font-semibold">{formatPHP(o.total_amount)}</td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'movements' && (
+        <div className="bezel-card reveal stagger-2">
+          <div className="bezel-core">
             <div className="card-header">
-              <h2 className="card-title">Procurement Summary</h2>
+              <h2 className="card-title">Stock Movement Ledger</h2>
+              <select
+                name="movementFilter"
+                aria-label="Filter movement type"
+                className="form-select no-print"
+                style={{ width: 'auto', minWidth: 195 }}
+                value={movementFilter}
+                onChange={(e) => setMovementFilter(e.target.value)}
+              >
+                <option value="All">All Movements</option>
+                <option value="SUPPLIER_IN">SUPPLIER_IN</option>
+                <option value="ECOMMERCE_OUT">ECOMMERCE_OUT</option>
+              </select>
             </div>
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>PO Number</th>
-                    <th>Supplier</th>
-                    <th>Status</th>
-                    <th>Created Date</th>
-                    <th>Expected ETA</th>
-                    <th>Received Date</th>
-                    <th className="text-right">Amount</th>
+                    <th>Timestamp</th>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>Movement Type</th>
+                    <th>Reference Code</th>
+                    <th className="text-right">Quantity Change</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredOrders.length === 0 ? (
+                  {filteredMovements.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="text-center py-8" style={{ color: 'var(--text-muted)' }}>
-                        No purchase orders in selected range.
+                      <td colSpan={6} className="text-center py-8" style={{ color: 'var(--text-muted)' }}>
+                        No stock movements recorded.
                       </td>
                     </tr>
                   ) : (
-                    filteredOrders.map((o) => (
-                      <tr key={o.po_id}>
+                    filteredMovements.map((m) => (
+                      <tr key={m.movement_id}>
+                        <td>{formatDateTime(m.created_at)}</td>
+                        <td className="mono font-medium">{m.sku}</td>
+                        <td>{m.product_name}</td>
                         <td>
-                          <Link
-                            href={`/admin/purchase-orders/${o.po_id}`}
-                            className="mono font-semibold no-underline"
-                            style={{ color: 'var(--accent-primary)' }}
+                          <span
+                            className={
+                              m.movement_type === 'SUPPLIER_IN' ? 'badge badge-success' : 'badge badge-warning'
+                            }
                           >
-                            {o.po_number}
-                          </Link>
+                            {m.movement_type}
+                          </span>
                         </td>
-                        <td>{o.supplier_name}</td>
-                        <td>
-                          <span className={getPoStatusClass(o.status)}>{o.status}</span>
+                        <td className="mono text-xs font-medium">{m.reference_code}</td>
+                        <td
+                          className="text-right font-bold"
+                          style={{
+                            color: m.quantity_change >= 0 ? 'var(--success-text)' : 'var(--danger-text)',
+                          }}
+                        >
+                          {m.quantity_change > 0 ? `+${m.quantity_change}` : m.quantity_change}
                         </td>
-                        <td>{formatDate(o.created_at)}</td>
-                        <td>{formatDate(o.expected_delivery_date)}</td>
-                        <td>{formatDate(o.received_date)}</td>
-                        <td className="text-right font-semibold">{formatPHP(o.total_amount)}</td>
                       </tr>
                     ))
                   )}
@@ -250,114 +333,48 @@ export default function ReportsClient({
         </div>
       )}
 
-      {tab === 'movements' && (
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title">Stock Movement Ledger</h2>
-            <select
-              aria-label="Filter movement type"
-              className="form-select no-print"
-              style={{ width: 'auto', minWidth: 190 }}
-              value={movementFilter}
-              onChange={(e) => setMovementFilter(e.target.value)}
-            >
-              <option value="All">All Movements</option>
-              <option value="SUPPLIER_IN">SUPPLIER_IN</option>
-              <option value="ECOMMERCE_OUT">ECOMMERCE_OUT</option>
-            </select>
-          </div>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>SKU</th>
-                  <th>Product</th>
-                  <th>Movement Type</th>
-                  <th>Reference Code</th>
-                  <th className="text-right">Quantity Change</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredMovements.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="text-center py-8" style={{ color: 'var(--text-muted)' }}>
-                      No stock movements recorded.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredMovements.map((m) => (
-                    <tr key={m.movement_id}>
-                      <td>{formatDateTime(m.created_at)}</td>
-                      <td className="mono font-medium">{m.sku}</td>
-                      <td>{m.product_name}</td>
-                      <td>
-                        <span
-                          className={
-                            m.movement_type === 'SUPPLIER_IN' ? 'badge badge-success' : 'badge badge-warning'
-                          }
-                        >
-                          {m.movement_type}
-                        </span>
-                      </td>
-                      <td className="mono text-xs font-medium">{m.reference_code}</td>
-                      <td
-                        className="text-right font-bold"
-                        style={{
-                          color: m.quantity_change >= 0 ? 'var(--success-text)' : 'var(--danger-text)',
-                        }}
-                      >
-                        {m.quantity_change > 0 ? `+${m.quantity_change}` : m.quantity_change}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
       {tab === 'suppliers' && (
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title">Supplier Performance Report</h2>
-          </div>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Supplier</th>
-                  <th>Status</th>
-                  <th className="text-right">Completed POs</th>
-                  <th className="text-right">Declined POs</th>
-                  <th className="text-right">On-Time Rate</th>
-                  <th className="text-right">Total Spend (Received)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {supplierPerformance.map((s) => {
-                  const rate =
-                    s.evaluated_count > 0
-                      ? `${((s.on_time_count / s.evaluated_count) * 100).toFixed(1)}%`
-                      : '—';
-                  return (
-                    <tr key={s.supplier_id}>
-                      <td className="font-semibold">{s.company_name}</td>
-                      <td>
-                        <span className={s.status === 'Active' ? 'badge badge-success' : 'badge badge-neutral'}>
-                          {s.status}
-                        </span>
-                      </td>
-                      <td className="text-right">{s.completed_orders}</td>
-                      <td className="text-right">{s.declined_orders}</td>
-                      <td className="text-right font-semibold">{rate}</td>
-                      <td className="text-right font-semibold">{formatPHP(s.total_spend)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        <div className="bezel-card reveal stagger-2">
+          <div className="bezel-core">
+            <div className="card-header">
+              <h2 className="card-title">Supplier Performance Report</h2>
+            </div>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Supplier</th>
+                    <th>Status</th>
+                    <th className="text-right">Completed POs</th>
+                    <th className="text-right">Declined POs</th>
+                    <th className="text-right">On-Time Rate</th>
+                    <th className="text-right">Total Spend (Received)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {supplierPerformance.map((s) => {
+                    const rate =
+                      s.evaluated_count > 0
+                        ? `${((s.on_time_count / s.evaluated_count) * 100).toFixed(1)}%`
+                        : '—';
+                    return (
+                      <tr key={s.supplier_id}>
+                        <td className="font-semibold">{s.company_name}</td>
+                        <td>
+                          <span className={s.status === 'Active' ? 'badge badge-success' : 'badge badge-neutral'}>
+                            {s.status}
+                          </span>
+                        </td>
+                        <td className="text-right">{s.completed_orders}</td>
+                        <td className="text-right">{s.declined_orders}</td>
+                        <td className="text-right font-semibold">{rate}</td>
+                        <td className="text-right font-semibold">{formatPHP(s.total_spend)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

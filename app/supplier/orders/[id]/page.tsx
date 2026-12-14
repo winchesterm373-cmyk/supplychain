@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import PoDocumentView from '@/components/PoDocumentView';
 import PrintButton from '@/components/PrintButton';
 import SupplierOrderActions from '@/components/SupplierOrderActions';
@@ -25,16 +25,19 @@ export default async function SupplierOrderDetailPage({
 
   return (
     <div>
-      <div className="page-header no-print">
+      <div className="page-header no-print reveal">
         <div>
           <Link
             href="/supplier/dashboard"
             className="inline-flex items-center gap-1.5 text-sm font-medium no-underline mb-2"
-            style={{ color: 'var(--accent-primary)' }}
+            style={{ color: 'var(--accent-brand)' }}
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={16} weight="light" />
             Back to Orders Dashboard
           </Link>
+          <div>
+            <span className="eyebrow-pill">Assigned Fulfillment Order</span>
+          </div>
           <h1 className="page-title">Purchase Order Details</h1>
         </div>
         <PrintButton />

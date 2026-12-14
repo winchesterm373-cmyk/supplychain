@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Plus, Trash } from '@phosphor-icons/react';
 import { formatPHP } from '@/lib/format';
 
 export interface ActiveSupplierOption {
@@ -216,16 +216,19 @@ export default function CreatePoForm({
 
   return (
     <div>
-      <div className="page-header">
+      <div className="page-header reveal">
         <div>
           <Link
             href="/admin/purchase-orders"
             className="inline-flex items-center gap-1.5 text-sm font-medium no-underline mb-2"
-            style={{ color: 'var(--accent-primary)' }}
+            style={{ color: 'var(--accent-brand)' }}
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={16} weight="light" />
             Back to Purchase Orders
           </Link>
+          <div>
+            <span className="eyebrow-pill">Replenishment Draft</span>
+          </div>
           <h1 className="page-title">Create Purchase Order</h1>
           <p className="page-subtitle">
             Select an active supplier to filter catalog items, review unit costs, and issue a Pending PO.
@@ -235,188 +238,203 @@ export default function CreatePoForm({
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         {error && (
-          <div className="alert alert-error" role="alert">
+          <div className="alert alert-error reveal" role="alert">
             {error}
           </div>
         )}
 
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title">Order Header</h2>
-          </div>
-          <div className="card-body grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="form-group">
-              <label className="form-label" htmlFor="po-supplier">
-                Supplier (Active Only)
-              </label>
-              <select
-                id="po-supplier"
-                className="form-select"
-                value={supplierId}
-                onChange={(e) => handleSupplierChange(e.target.value)}
-                required
-              >
-                <option value="">Select active supplier...</option>
-                {suppliers.map((s) => (
-                  <option key={s.supplier_id} value={s.supplier_id}>
-                    {s.company_name}
-                  </option>
-                ))}
-              </select>
+        <div className="bezel-card reveal stagger-1">
+          <div className="bezel-core">
+            <div className="card-header">
+              <h2 className="card-title">Order Header</h2>
             </div>
+            <div className="card-body grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="form-group">
+                <label className="form-label" htmlFor="po-supplier">
+                  Supplier (Active Only)
+                </label>
+                <select
+                  id="po-supplier"
+                  name="supplier_id"
+                  className="form-select"
+                  value={supplierId}
+                  onChange={(e) => handleSupplierChange(e.target.value)}
+                  required
+                >
+                  <option value="">Select active supplier...</option>
+                  {suppliers.map((s) => (
+                    <option key={s.supplier_id} value={s.supplier_id}>
+                      {s.company_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="po-remarks">
-                Notes / Remarks (Optional)
-              </label>
-              <input
-                id="po-remarks"
-                className="form-input"
-                value={remarks}
-                onChange={(e) => setRemarks(e.target.value)}
-                placeholder="Urgent warehouse replenishment..."
-              />
+              <div className="form-group">
+                <label className="form-label" htmlFor="po-remarks">
+                  Notes / Remarks (Optional)
+                </label>
+                <input
+                  id="po-remarks"
+                  name="remarks"
+                  className="form-input"
+                  value={remarks}
+                  onChange={(e) => setRemarks(e.target.value)}
+                  placeholder="Urgent warehouse replenishment..."
+                />
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title">PO Line Items</h2>
-            <button
-              type="button"
-              onClick={addLineItem}
-              disabled={supplierProducts.length === 0}
-              className="btn btn-secondary btn-sm"
-            >
-              <Plus size={15} />
-              Add Line Item
-            </button>
-          </div>
-
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th className="text-right" style={{ width: 130 }}>
-                    Quantity
-                  </th>
-                  <th className="text-right" style={{ width: 160 }}>
-                    Unit Cost (₱)
-                  </th>
-                  <th className="text-right" style={{ width: 160 }}>
-                    Line Subtotal
-                  </th>
-                  <th className="text-right" style={{ width: 70 }}>
-                    Remove
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {supplierProducts.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="text-center py-6" style={{ color: 'var(--text-muted)' }}>
-                      This supplier has no products in the catalog yet.
-                    </td>
-                  </tr>
-                ) : (
-                  items.map((row, idx) => {
-                    const qty = Number(row.quantity);
-                    const cost = Number(row.unit_cost);
-                    const lineSub =
-                      Number.isFinite(qty) && qty > 0 && Number.isFinite(cost) && cost > 0
-                        ? qty * cost
-                        : 0;
-
-                    return (
-                      <tr key={row.key}>
-                        <td>
-                          <select
-                            aria-label={`Product for line ${idx + 1}`}
-                            className="form-select"
-                            value={row.product_id}
-                            onChange={(e) => handleLineProductChange(idx, e.target.value)}
-                            required
-                          >
-                            <option value="">Select product...</option>
-                            {supplierProducts.map((p) => (
-                              <option key={p.product_id} value={p.product_id}>
-                                {p.sku} — {p.product_name} (Stock: {p.current_stock} / Reorder: {p.reorder_level})
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td>
-                          <input
-                            aria-label={`Quantity for line ${idx + 1}`}
-                            type="number"
-                            min="1"
-                            step="1"
-                            className="form-input text-right"
-                            value={row.quantity}
-                            onChange={(e) =>
-                              setItems((prev) =>
-                                prev.map((r, i) => (i === idx ? { ...r, quantity: e.target.value } : r)),
-                              )
-                            }
-                            required
-                          />
-                        </td>
-                        <td>
-                          <input
-                            aria-label={`Unit cost for line ${idx + 1}`}
-                            type="number"
-                            min="0.01"
-                            step="0.01"
-                            className="form-input text-right"
-                            value={row.unit_cost}
-                            onChange={(e) =>
-                              setItems((prev) =>
-                                prev.map((r, i) => (i === idx ? { ...r, unit_cost: e.target.value } : r)),
-                              )
-                            }
-                            required
-                          />
-                        </td>
-                        <td className="text-right font-semibold">{formatPHP(lineSub)}</td>
-                        <td className="text-right">
-                          <button
-                            type="button"
-                            onClick={() => removeLineItem(idx)}
-                            disabled={items.length <= 1}
-                            className="btn btn-danger-outline btn-sm"
-                            aria-label={`Remove line ${idx + 1}`}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div
-            className="card-body flex flex-wrap items-center justify-between gap-4 border-t"
-            style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-subtle)' }}
-          >
-            <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Grand Total: <strong className="text-lg ml-1" style={{ color: 'var(--text-primary)' }}>{formatPHP(grandTotal)}</strong>
-            </div>
-            <div className="flex gap-2">
-              <Link href="/admin/purchase-orders" className="btn btn-secondary">
-                Cancel
-              </Link>
+        <div className="bezel-card reveal stagger-2">
+          <div className="bezel-core">
+            <div className="card-header">
+              <h2 className="card-title">PO Line Items</h2>
               <button
-                type="submit"
-                disabled={submitting || supplierProducts.length === 0}
-                className="btn btn-primary"
+                type="button"
+                onClick={addLineItem}
+                disabled={supplierProducts.length === 0}
+                className="btn btn-secondary btn-sm"
               >
-                {submitting ? 'Creating PO...' : 'Submit Purchase Order'}
+                <Plus size={15} weight="light" />
+                Add Line Item
               </button>
+            </div>
+
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th className="text-right" style={{ width: 130 }}>
+                      Quantity
+                    </th>
+                    <th className="text-right" style={{ width: 160 }}>
+                      Unit Cost (₱)
+                    </th>
+                    <th className="text-right" style={{ width: 160 }}>
+                      Line Subtotal
+                    </th>
+                    <th className="text-right" style={{ width: 70 }}>
+                      Remove
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {supplierProducts.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="text-center py-6" style={{ color: 'var(--text-muted)' }}>
+                        This supplier has no products in the catalog yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    items.map((row, idx) => {
+                      const qty = Number(row.quantity);
+                      const cost = Number(row.unit_cost);
+                      const lineSub =
+                        Number.isFinite(qty) && qty > 0 && Number.isFinite(cost) && cost > 0
+                          ? qty * cost
+                          : 0;
+
+                      return (
+                        <tr key={row.key}>
+                          <td>
+                            <select
+                              name={`product_${idx}`}
+                              aria-label={`Product for line ${idx + 1}`}
+                              className="form-select"
+                              value={row.product_id}
+                              onChange={(e) => handleLineProductChange(idx, e.target.value)}
+                              required
+                            >
+                              <option value="">Select product...</option>
+                              {supplierProducts.map((p) => (
+                                <option key={p.product_id} value={p.product_id}>
+                                  {p.sku} — {p.product_name} (Stock: {p.current_stock} / Reorder: {p.reorder_level})
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>
+                            <input
+                              name={`quantity_${idx}`}
+                              aria-label={`Quantity for line ${idx + 1}`}
+                              type="number"
+                              min="1"
+                              step="1"
+                              className="form-input text-right"
+                              value={row.quantity}
+                              onChange={(e) =>
+                                setItems((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, quantity: e.target.value } : r)),
+                                )
+                              }
+                              required
+                            />
+                          </td>
+                          <td>
+                            <input
+                              name={`unit_cost_${idx}`}
+                              aria-label={`Unit cost for line ${idx + 1}`}
+                              type="number"
+                              min="0.01"
+                              step="0.01"
+                              className="form-input text-right"
+                              value={row.unit_cost}
+                              onChange={(e) =>
+                                setItems((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, unit_cost: e.target.value } : r)),
+                                )
+                              }
+                              required
+                            />
+                          </td>
+                          <td className="text-right font-semibold">{formatPHP(lineSub)}</td>
+                          <td className="text-right">
+                            <button
+                              type="button"
+                              onClick={() => removeLineItem(idx)}
+                              disabled={items.length <= 1}
+                              className="btn btn-danger-outline btn-sm"
+                              aria-label={`Remove line ${idx + 1}`}
+                            >
+                              <Trash size={15} weight="light" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              className="card-body flex flex-wrap items-center justify-between gap-4"
+              style={{ borderTop: '1px solid var(--hairline)', background: 'var(--bg-subtle)' }}
+            >
+              <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                Grand Total:{' '}
+                <strong className="text-lg ml-1 tabular" style={{ color: 'var(--text-primary)' }}>
+                  {formatPHP(grandTotal)}
+                </strong>
+              </div>
+              <div className="flex gap-2.5">
+                <Link href="/admin/purchase-orders" className="btn btn-secondary">
+                  Cancel
+                </Link>
+                <button
+                  type="submit"
+                  disabled={submitting || supplierProducts.length === 0}
+                  className="btn btn-primary btn-pill-nest group"
+                >
+                  <span>{submitting ? 'Creating PO...' : 'Submit Purchase Order'}</span>
+                  <span className="btn-icon-nest">
+                    <ArrowUpRight size={14} weight="light" />
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

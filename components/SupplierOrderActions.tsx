@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Truck, XCircle } from 'lucide-react';
+import { Check, Truck, XCircle } from '@phosphor-icons/react';
 import { todayISODate } from '@/lib/format';
 
 export default function SupplierOrderActions({
@@ -116,105 +116,120 @@ export default function SupplierOrderActions({
   }
 
   return (
-    <div className="card no-print mb-5">
-      <div className="card-header">
-        <h2 className="card-title">
-          {status === 'Pending' ? 'Supplier Response Required' : 'Shipment Dispatch'}
-        </h2>
-      </div>
-      <div className="card-body">
-        {error && (
-          <div className="alert alert-error mb-4" role="alert">
-            {error}
-          </div>
-        )}
-
-        {status === 'Pending' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <form
-              onSubmit={handleAccept}
-              noValidate
-              className="p-4 rounded flex flex-col gap-3"
-              style={{ border: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)' }}
-            >
-              <div className="font-semibold text-sm">Accept Purchase Order</div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="sup-eta">
-                  Expected Delivery Date
-                </label>
-                <input
-                  id="sup-eta"
-                  type="date"
-                  min={minDate}
-                  className="form-input"
-                  value={expectedDate}
-                  onChange={(e) => setExpectedDate(e.target.value)}
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading !== null}
-                className="btn btn-success self-start"
-              >
-                <Check size={16} />
-                {loading === 'accept' ? 'Accepting...' : 'Accept Order'}
-              </button>
-            </form>
-
-            <form
-              onSubmit={handleDecline}
-              noValidate
-              className="p-4 rounded flex flex-col gap-3"
-              style={{ border: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)' }}
-            >
-              <div className="font-semibold text-sm">Decline Purchase Order</div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="sup-decline-remarks">
-                  Decline Reason (Required)
-                </label>
-                <input
-                  id="sup-decline-remarks"
-                  className="form-input"
-                  value={declineRemarks}
-                  onChange={(e) => setDeclineRemarks(e.target.value)}
-                  placeholder="e.g., Insufficient warehouse allocation until next week"
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={loading !== null}
-                className="btn btn-danger self-start"
-              >
-                <XCircle size={16} />
-                {loading === 'decline' ? 'Declining...' : 'Decline Order'}
-              </button>
-            </form>
-          </div>
-        )}
-
-        {status === 'Accepted' && (
-          <form onSubmit={handleShip} noValidate className="flex flex-wrap items-end gap-4">
-            <div className="form-group flex-1 min-w-[240px]">
-              <label className="form-label" htmlFor="sup-invoice">
-                Invoice / Waybill Reference (Required)
-              </label>
-              <input
-                id="sup-invoice"
-                className="form-input mono"
-                value={invoiceRef}
-                onChange={(e) => setInvoiceRef(e.target.value)}
-                placeholder="INV-2026-9910"
-                required
-              />
+    <div className="bezel-card no-print mb-5 reveal stagger-1">
+      <div className="bezel-core">
+        <div className="card-header">
+          <h2 className="card-title">
+            {status === 'Pending' ? 'Supplier Response Required' : 'Shipment Dispatch'}
+          </h2>
+        </div>
+        <div className="card-body">
+          {error && (
+            <div className="alert alert-error mb-4" role="alert">
+              {error}
             </div>
-            <button type="submit" disabled={loading !== null} className="btn btn-primary">
-              <Truck size={16} />
-              {loading === 'ship' ? 'Submitting...' : 'Mark as Shipped'}
-            </button>
-          </form>
-        )}
+          )}
+
+          {status === 'Pending' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form
+                onSubmit={handleAccept}
+                noValidate
+                className="p-5 rounded-2xl flex flex-col gap-3.5"
+                style={{ background: 'var(--bg-subtle)', boxShadow: 'inset 0 0 0 1px var(--hairline)' }}
+              >
+                <div className="font-semibold text-sm">Accept Purchase Order</div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="sup-eta">
+                    Expected Delivery Date
+                  </label>
+                  <input
+                    id="sup-eta"
+                    name="expected_delivery_date"
+                    type="date"
+                    min={minDate}
+                    className="form-input"
+                    value={expectedDate}
+                    onChange={(e) => setExpectedDate(e.target.value)}
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading !== null}
+                  className="btn btn-success btn-pill-nest group self-start"
+                >
+                  <span>{loading === 'accept' ? 'Accepting...' : 'Accept Order'}</span>
+                  <span className="btn-icon-nest">
+                    <Check size={14} weight="light" />
+                  </span>
+                </button>
+              </form>
+
+              <form
+                onSubmit={handleDecline}
+                noValidate
+                className="p-5 rounded-2xl flex flex-col gap-3.5"
+                style={{ background: 'var(--bg-subtle)', boxShadow: 'inset 0 0 0 1px var(--hairline)' }}
+              >
+                <div className="font-semibold text-sm">Decline Purchase Order</div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="sup-decline-remarks">
+                    Decline Reason (Required)
+                  </label>
+                  <input
+                    id="sup-decline-remarks"
+                    name="remarks"
+                    className="form-input"
+                    value={declineRemarks}
+                    onChange={(e) => setDeclineRemarks(e.target.value)}
+                    placeholder="e.g., Insufficient warehouse allocation until next week"
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={loading !== null}
+                  className="btn btn-danger btn-pill-nest group self-start"
+                >
+                  <span>{loading === 'decline' ? 'Declining...' : 'Decline Order'}</span>
+                  <span className="btn-icon-nest">
+                    <XCircle size={14} weight="light" />
+                  </span>
+                </button>
+              </form>
+            </div>
+          )}
+
+          {status === 'Accepted' && (
+            <form onSubmit={handleShip} noValidate className="flex flex-wrap items-end gap-4">
+              <div className="form-group flex-1 min-w-[240px]">
+                <label className="form-label" htmlFor="sup-invoice">
+                  Invoice / Waybill Reference (Required)
+                </label>
+                <input
+                  id="sup-invoice"
+                  name="invoice_ref"
+                  className="form-input mono"
+                  value={invoiceRef}
+                  onChange={(e) => setInvoiceRef(e.target.value)}
+                  placeholder="INV-2026-9910"
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={loading !== null}
+                className="btn btn-primary btn-pill-nest group"
+              >
+                <span>{loading === 'ship' ? 'Submitting...' : 'Mark as Shipped'}</span>
+                <span className="btn-icon-nest">
+                  <Truck size={15} weight="light" />
+                </span>
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

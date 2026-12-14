@@ -1,6 +1,6 @@
 'use client';
 
-import { Printer } from 'lucide-react';
+import { Printer } from '@phosphor-icons/react';
 
 export default function PrintButton({ label = 'Print PO' }: { label?: string }) {
   return (
@@ -9,7 +9,7 @@ export default function PrintButton({ label = 'Print PO' }: { label?: string }) 
       onClick={() => window.print()}
       className="btn btn-secondary no-print"
     >
-      <Printer size={16} />
+      <Printer size={17} weight="light" />
       {label}
     </button>
   );

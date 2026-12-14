@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Ban, CheckCircle2 } from 'lucide-react';
+import { CheckCircle, Prohibit } from '@phosphor-icons/react';
 
 export default function AdminPoActions({
   poId,
@@ -79,7 +79,7 @@ export default function AdminPoActions({
             disabled={loading !== null}
             className="btn btn-danger"
           >
-            <Ban size={16} />
+            <Prohibit size={17} weight="light" />
             {loading === 'cancel' ? 'Cancelling...' : 'Cancel PO'}
           </button>
         )}
@@ -89,10 +89,12 @@ export default function AdminPoActions({
             type="button"
             onClick={handleReceive}
             disabled={loading !== null}
-            className="btn btn-success"
+            className="btn btn-success btn-pill-nest group"
           >
-            <CheckCircle2 size={16} />
-            {loading === 'receive' ? 'Receiving Stock...' : 'Mark as Received'}
+            <span>{loading === 'receive' ? 'Receiving Stock...' : 'Mark as Received'}</span>
+            <span className="btn-icon-nest">
+              <CheckCircle size={15} weight="light" />
+            </span>
           </button>
         )}
       </div>

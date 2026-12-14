@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from '@phosphor-icons/react/ssr';
 import AdminPoActions from '@/components/AdminPoActions';
 import PoDocumentView from '@/components/PoDocumentView';
 import PrintButton from '@/components/PrintButton';
@@ -23,19 +23,22 @@ export default async function AdminPurchaseOrderDetailPage({
 
   return (
     <div>
-      <div className="page-header no-print">
+      <div className="page-header no-print reveal">
         <div>
           <Link
             href="/admin/purchase-orders"
             className="inline-flex items-center gap-1.5 text-sm font-medium no-underline mb-2"
-            style={{ color: 'var(--accent-primary)' }}
+            style={{ color: 'var(--accent-brand)' }}
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={16} weight="light" />
             Back to Purchase Orders
           </Link>
+          <div>
+            <span className="eyebrow-pill">Purchase Order Record</span>
+          </div>
           <h1 className="page-title">Purchase Order Details</h1>
         </div>
-        <div className="flex flex-wrap items-start gap-2">
+        <div className="flex flex-wrap items-start gap-2.5">
           <PrintButton />
           <AdminPoActions poId={detail.po_id} poNumber={detail.po_number} status={detail.status} />
         </div>

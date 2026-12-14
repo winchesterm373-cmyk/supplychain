@@ -2,7 +2,15 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowDownCircle, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import {
+  ArrowCircleDown,
+  ArrowUpRight,
+  MagnifyingGlass,
+  PencilSimple,
+  Plus,
+  Trash,
+  X,
+} from '@phosphor-icons/react';
 import { formatPHP, getStockStatus, getStockStatusClass } from '@/lib/format';
 
 export interface ProductRow {
@@ -266,148 +274,156 @@ export default function InventoryManager({ initialProducts, suppliers }: Invento
 
   return (
     <div>
-      <div className="page-header">
+      <div className="page-header reveal">
         <div>
+          <span className="eyebrow-pill">Catalog &amp; Outbound Control</span>
           <h1 className="page-title">Inventory &amp; Stock-Out Monitor</h1>
           <p className="page-subtitle">
             Manage product SKUs, reorder thresholds, and log outbound e-commerce order deductions.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           <button type="button" onClick={() => openStockoutModal()} className="btn btn-secondary">
-            <ArrowDownCircle size={16} />
+            <ArrowCircleDown size={17} weight="light" />
             Log E-Commerce Order (Stock-Out)
           </button>
-          <button type="button" onClick={openAddModal} className="btn btn-primary">
-            <Plus size={16} />
-            Add Product
+          <button type="button" onClick={openAddModal} className="btn btn-primary btn-pill-nest group">
+            <span>Add Product</span>
+            <span className="btn-icon-nest">
+              <Plus size={14} weight="light" />
+            </span>
           </button>
         </div>
       </div>
 
       {bannerError && (
-        <div className="alert alert-error mb-4" role="alert">
+        <div className="alert alert-error mb-4 reveal" role="alert">
           {bannerError}
         </div>
       )}
       {bannerSuccess && (
-        <div className="alert alert-success mb-4" role="status">
+        <div className="alert alert-success mb-4 reveal" role="status">
           {bannerSuccess}
         </div>
       )}
 
-      <div className="card">
-        <div className="card-header">
-          <div className="filter-bar w-full">
-            <div className="relative flex-1 min-w-[220px]">
-              <Search
-                size={15}
-                style={{
-                  position: 'absolute',
-                  left: 11,
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--text-muted)',
-                }}
-              />
-              <input
-                type="text"
-                className="form-input"
-                style={{ paddingLeft: 34 }}
-                placeholder="Search SKU, product name, or supplier..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+      <div className="bezel-card reveal stagger-1">
+        <div className="bezel-core">
+          <div className="card-header">
+            <div className="filter-bar w-full">
+              <div className="relative flex-1 min-w-[220px]">
+                <MagnifyingGlass
+                  size={16}
+                  weight="light"
+                  style={{
+                    position: 'absolute',
+                    left: 12,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'var(--text-muted)',
+                  }}
+                />
+                <input
+                  name="inventorySearch"
+                  type="text"
+                  className="form-input"
+                  style={{ paddingLeft: 36 }}
+                  placeholder="Search SKU, product name, or supplier..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+
+              <select
+                name="categoryFilter"
+                aria-label="Filter by category"
+                className="form-select"
+                style={{ width: 'auto', minWidth: 195 }}
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+              >
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat === 'All' ? 'All Categories' : cat}
+                  </option>
+                ))}
+              </select>
             </div>
-
-            <select
-              aria-label="Filter by category"
-              className="form-select"
-              style={{ width: 'auto', minWidth: 190 }}
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-            >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat === 'All' ? 'All Categories' : cat}
-                </option>
-              ))}
-            </select>
           </div>
-        </div>
 
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>Supplier</th>
-                <th className="text-right">Unit Cost</th>
-                <th className="text-right">Stock</th>
-                <th className="text-right">Reorder At</th>
-                <th>Status</th>
-                <th className="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredProducts.length === 0 ? (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <td colSpan={9} className="text-center py-8" style={{ color: 'var(--text-muted)' }}>
-                    No matching products found.
-                  </td>
+                  <th>SKU</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th>Supplier</th>
+                  <th className="text-right">Unit Cost</th>
+                  <th className="text-right">Stock</th>
+                  <th className="text-right">Reorder At</th>
+                  <th>Status</th>
+                  <th className="text-right">Actions</th>
                 </tr>
-              ) : (
-                filteredProducts.map((p) => {
-                  const status = getStockStatus(p.current_stock, p.reorder_level);
-                  return (
-                    <tr key={p.product_id}>
-                      <td className="mono font-semibold">{p.sku}</td>
-                      <td className="font-medium">{p.product_name}</td>
-                      <td>{p.category}</td>
-                      <td>{p.suppliers?.company_name ?? '—'}</td>
-                      <td className="text-right">{formatPHP(p.unit_cost)}</td>
-                      <td className="text-right font-semibold">{p.current_stock}</td>
-                      <td className="text-right">{p.reorder_level}</td>
-                      <td>
-                        <span className={getStockStatusClass(status)}>{status}</span>
-                      </td>
-                      <td className="text-right">
-                        <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openStockoutModal(p)}
-                            className="btn btn-secondary btn-sm"
-                            title="Log Stock-Out"
-                            disabled={p.current_stock <= 0}
-                          >
-                            Stock-Out
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openEditModal(p)}
-                            className="btn btn-secondary btn-sm"
-                            aria-label={`Edit ${p.sku}`}
-                          >
-                            <Pencil size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteProduct(p)}
-                            className="btn btn-danger-outline btn-sm"
-                            aria-label={`Delete ${p.sku}`}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filteredProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="text-center py-8" style={{ color: 'var(--text-muted)' }}>
+                      No matching products found.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredProducts.map((p) => {
+                    const status = getStockStatus(p.current_stock, p.reorder_level);
+                    return (
+                      <tr key={p.product_id}>
+                        <td className="mono font-semibold">{p.sku}</td>
+                        <td className="font-medium">{p.product_name}</td>
+                        <td>{p.category}</td>
+                        <td>{p.suppliers?.company_name ?? '—'}</td>
+                        <td className="text-right">{formatPHP(p.unit_cost)}</td>
+                        <td className="text-right font-semibold">{p.current_stock}</td>
+                        <td className="text-right">{p.reorder_level}</td>
+                        <td>
+                          <span className={getStockStatusClass(status)}>{status}</span>
+                        </td>
+                        <td className="text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => openStockoutModal(p)}
+                              className="btn btn-secondary btn-sm"
+                              title="Log Stock-Out"
+                              disabled={p.current_stock <= 0}
+                            >
+                              Stock-Out
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(p)}
+                              className="btn btn-secondary btn-sm"
+                              aria-label={`Edit ${p.sku}`}
+                            >
+                              <PencilSimple size={15} weight="light" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteProduct(p)}
+                              className="btn btn-danger-outline btn-sm"
+                              aria-label={`Delete ${p.sku}`}
+                            >
+                              <Trash size={15} weight="light" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -415,146 +431,158 @@ export default function InventoryManager({ initialProducts, suppliers }: Invento
       {productModalOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
           <div className="modal-panel">
-            <div className="card-header">
-              <h2 id="product-modal-title" className="card-title">
-                {editingId ? 'Edit Product' : 'Add New Product'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setProductModalOpen(false)}
-                className="btn btn-secondary btn-sm"
-                aria-label="Close modal"
-              >
-                <X size={15} />
-              </button>
-            </div>
-            <form onSubmit={handleSaveProduct} className="card-body flex flex-col gap-4" noValidate>
-              {formError && <div className="alert alert-error">{formError}</div>}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="prod-sku">
-                    SKU
-                  </label>
-                  <input
-                    id="prod-sku"
-                    className="form-input mono"
-                    value={form.sku}
-                    onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                    placeholder="NG-PWR-109"
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="prod-category">
-                    Category
-                  </label>
-                  <input
-                    id="prod-category"
-                    className="form-input"
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    placeholder="Charging & Power"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="prod-name">
-                  Product Name
-                </label>
-                <input
-                  id="prod-name"
-                  className="form-input"
-                  value={form.product_name}
-                  onChange={(e) => setForm({ ...form, product_name: e.target.value })}
-                  placeholder="100W GaN Fast Charger"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="prod-supplier">
-                  Assigned Supplier
-                </label>
-                <select
-                  id="prod-supplier"
-                  className="form-select"
-                  value={form.supplier_id}
-                  onChange={(e) => setForm({ ...form, supplier_id: e.target.value })}
-                  required
-                >
-                  <option value="">Select supplier...</option>
-                  {suppliers.map((s) => (
-                    <option key={s.supplier_id} value={s.supplier_id}>
-                      {s.company_name} ({s.status})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="prod-cost">
-                    Unit Cost (₱)
-                  </label>
-                  <input
-                    id="prod-cost"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    className="form-input"
-                    value={form.unit_cost}
-                    onChange={(e) => setForm({ ...form, unit_cost: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="prod-stock">
-                    Current Stock
-                  </label>
-                  <input
-                    id="prod-stock"
-                    type="number"
-                    min="0"
-                    step="1"
-                    className="form-input"
-                    value={form.current_stock}
-                    onChange={(e) => setForm({ ...form, current_stock: e.target.value })}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="prod-reorder">
-                    Reorder Level
-                  </label>
-                  <input
-                    id="prod-reorder"
-                    type="number"
-                    min="0"
-                    step="1"
-                    className="form-input"
-                    value={form.reorder_level}
-                    onChange={(e) => setForm({ ...form, reorder_level: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 mt-2">
+            <div className="modal-core">
+              <div className="card-header">
+                <h2 id="product-modal-title" className="card-title">
+                  {editingId ? 'Edit Product' : 'Add New Product'}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setProductModalOpen(false)}
-                  className="btn btn-secondary"
+                  className="btn btn-secondary btn-sm"
+                  aria-label="Close modal"
                 >
-                  Cancel
-                </button>
-                <button type="submit" disabled={savingProduct} className="btn btn-primary">
-                  {savingProduct ? 'Saving...' : editingId ? 'Save Changes' : 'Create Product'}
+                  <X size={15} weight="light" />
                 </button>
               </div>
-            </form>
+              <form onSubmit={handleSaveProduct} className="card-body flex flex-col gap-4" noValidate>
+                {formError && <div className="alert alert-error">{formError}</div>}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="prod-sku">
+                      SKU
+                    </label>
+                    <input
+                      id="prod-sku"
+                      name="sku"
+                      className="form-input mono"
+                      value={form.sku}
+                      onChange={(e) => setForm({ ...form, sku: e.target.value })}
+                      placeholder="NG-PWR-109"
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="prod-category">
+                      Category
+                    </label>
+                    <input
+                      id="prod-category"
+                      name="category"
+                      className="form-input"
+                      value={form.category}
+                      onChange={(e) => setForm({ ...form, category: e.target.value })}
+                      placeholder="Charging & Power"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="prod-name">
+                    Product Name
+                  </label>
+                  <input
+                    id="prod-name"
+                    name="product_name"
+                    className="form-input"
+                    value={form.product_name}
+                    onChange={(e) => setForm({ ...form, product_name: e.target.value })}
+                    placeholder="100W GaN Fast Charger"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="prod-supplier">
+                    Assigned Supplier
+                  </label>
+                  <select
+                    id="prod-supplier"
+                    name="supplier_id"
+                    className="form-select"
+                    value={form.supplier_id}
+                    onChange={(e) => setForm({ ...form, supplier_id: e.target.value })}
+                    required
+                  >
+                    <option value="">Select supplier...</option>
+                    {suppliers.map((s) => (
+                      <option key={s.supplier_id} value={s.supplier_id}>
+                        {s.company_name} ({s.status})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="prod-cost">
+                      Unit Cost (₱)
+                    </label>
+                    <input
+                      id="prod-cost"
+                      name="unit_cost"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      className="form-input"
+                      value={form.unit_cost}
+                      onChange={(e) => setForm({ ...form, unit_cost: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="prod-stock">
+                      Current Stock
+                    </label>
+                    <input
+                      id="prod-stock"
+                      name="current_stock"
+                      type="number"
+                      min="0"
+                      step="1"
+                      className="form-input"
+                      value={form.current_stock}
+                      onChange={(e) => setForm({ ...form, current_stock: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="prod-reorder">
+                      Reorder Level
+                    </label>
+                    <input
+                      id="prod-reorder"
+                      name="reorder_level"
+                      type="number"
+                      min="0"
+                      step="1"
+                      className="form-input"
+                      value={form.reorder_level}
+                      onChange={(e) => setForm({ ...form, reorder_level: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 mt-2">
+                  <button
+                    type="button"
+                    onClick={() => setProductModalOpen(false)}
+                    className="btn btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" disabled={savingProduct} className="btn btn-primary btn-pill-nest group">
+                    <span>{savingProduct ? 'Saving...' : editingId ? 'Save Changes' : 'Create Product'}</span>
+                    <span className="btn-icon-nest">
+                      <ArrowUpRight size={14} weight="light" />
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
@@ -563,96 +591,104 @@ export default function InventoryManager({ initialProducts, suppliers }: Invento
       {stockoutOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stockout-modal-title">
           <div className="modal-panel">
-            <div className="card-header">
-              <h2 id="stockout-modal-title" className="card-title">
-                Log E-Commerce Order (Stock-Out)
-              </h2>
-              <button
-                type="button"
-                onClick={() => setStockoutOpen(false)}
-                className="btn btn-secondary btn-sm"
-                aria-label="Close modal"
-              >
-                <X size={15} />
-              </button>
-            </div>
-            <form onSubmit={handleStockoutSubmit} className="card-body flex flex-col gap-4" noValidate>
-              {stockoutError && <div className="alert alert-error">{stockoutError}</div>}
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="so-product">
-                  Product SKU
-                </label>
-                <select
-                  id="so-product"
-                  className="form-select"
-                  value={stockoutProductId}
-                  onChange={(e) => setStockoutProductId(e.target.value)}
-                  required
-                >
-                  <option value="">Select product...</option>
-                  {products.map((p) => (
-                    <option key={p.product_id} value={p.product_id}>
-                      {p.sku} — {p.product_name} (Available: {p.current_stock})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {selectedStockoutProduct && (
-                <div
-                  className="text-xs px-3 py-2 rounded"
-                  style={{ background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}
-                >
-                  Available stock: <strong>{selectedStockoutProduct.current_stock}</strong> units | Reorder
-                  threshold: <strong>{selectedStockoutProduct.reorder_level}</strong>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="so-qty">
-                    Quantity Sold
-                  </label>
-                  <input
-                    id="so-qty"
-                    type="number"
-                    min="1"
-                    step="1"
-                    className="form-input"
-                    value={stockoutQty}
-                    onChange={(e) => setStockoutQty(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="so-ref">
-                    Order Reference Code
-                  </label>
-                  <input
-                    id="so-ref"
-                    className="form-input mono"
-                    value={stockoutRef}
-                    onChange={(e) => setStockoutRef(e.target.value)}
-                    placeholder="ORD-2026-201"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 mt-2">
+            <div className="modal-core">
+              <div className="card-header">
+                <h2 id="stockout-modal-title" className="card-title">
+                  Log E-Commerce Order (Stock-Out)
+                </h2>
                 <button
                   type="button"
                   onClick={() => setStockoutOpen(false)}
-                  className="btn btn-secondary"
+                  className="btn btn-secondary btn-sm"
+                  aria-label="Close modal"
                 >
-                  Cancel
-                </button>
-                <button type="submit" disabled={savingStockout} className="btn btn-primary">
-                  {savingStockout ? 'Deducting...' : 'Confirm Stock-Out'}
+                  <X size={15} weight="light" />
                 </button>
               </div>
-            </form>
+              <form onSubmit={handleStockoutSubmit} className="card-body flex flex-col gap-4" noValidate>
+                {stockoutError && <div className="alert alert-error">{stockoutError}</div>}
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="so-product">
+                    Product SKU
+                  </label>
+                  <select
+                    id="so-product"
+                    name="product_id"
+                    className="form-select"
+                    value={stockoutProductId}
+                    onChange={(e) => setStockoutProductId(e.target.value)}
+                    required
+                  >
+                    <option value="">Select product...</option>
+                    {products.map((p) => (
+                      <option key={p.product_id} value={p.product_id}>
+                        {p.sku} — {p.product_name} (Available: {p.current_stock})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {selectedStockoutProduct && (
+                  <div
+                    className="text-xs px-3.5 py-2.5 rounded-xl"
+                    style={{ background: 'var(--bg-subtle)', boxShadow: 'inset 0 0 0 1px var(--hairline)' }}
+                  >
+                    Available stock: <strong>{selectedStockoutProduct.current_stock}</strong> units | Reorder
+                    threshold: <strong>{selectedStockoutProduct.reorder_level}</strong>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="so-qty">
+                      Quantity Sold
+                    </label>
+                    <input
+                      id="so-qty"
+                      name="quantity"
+                      type="number"
+                      min="1"
+                      step="1"
+                      className="form-input"
+                      value={stockoutQty}
+                      onChange={(e) => setStockoutQty(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="so-ref">
+                      Order Reference Code
+                    </label>
+                    <input
+                      id="so-ref"
+                      name="reference_code"
+                      className="form-input mono"
+                      value={stockoutRef}
+                      onChange={(e) => setStockoutRef(e.target.value)}
+                      placeholder="ORD-2026-201"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 mt-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockoutOpen(false)}
+                    className="btn btn-secondary"
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" disabled={savingStockout} className="btn btn-primary btn-pill-nest group">
+                    <span>{savingStockout ? 'Deducting...' : 'Confirm Stock-Out'}</span>
+                    <span className="btn-icon-nest">
+                      <ArrowUpRight size={14} weight="light" />
+                    </span>
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
